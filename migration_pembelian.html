@@ -1,0 +1,30 @@
+-- ============================================================
+-- PUSTAKARA - Migration: Sistem Pembelian + Notifikasi
+-- Jalankan file ini di phpMyAdmin → Import
+-- ============================================================
+
+-- 1. Tabel pembelian
+CREATE TABLE IF NOT EXISTS `pembelian` (
+  `id_beli`         INT AUTO_INCREMENT PRIMARY KEY,
+  `id_user`         INT NOT NULL,
+  `id_buku`         INT NOT NULL,
+  `harga`           INT NOT NULL DEFAULT 0,
+  `status`          ENUM('menunggu_bayar','sudah_bayar','diserahkan','dibatalkan') DEFAULT 'menunggu_bayar',
+  `midtrans_order_id` VARCHAR(100) DEFAULT NULL,
+  `midtrans_token`  TEXT DEFAULT NULL,
+  `tgl_beli`        DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `tgl_bayar`       DATETIME DEFAULT NULL,
+  `tgl_serahkan`    DATETIME DEFAULT NULL,
+  FOREIGN KEY (`id_user`) REFERENCES `user`(`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`id_buku`) REFERENCES `books`(`id_buku`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 2. Tambah kolom tgl_konfirmasi_user ke peminjaman (kalau belum ada)
+ALTER TABLE `peminjaman` 
+ADD COLUMN IF NOT EXISTS `tgl_konfirmasi_user` DATETIME NULL DEFAULT NULL;
+
+-- ============================================================
+-- Struktur tabel notifications yang dipakai (referensi):
+-- id, user_id, role, type, title, message, peminjaman_id, is_read, created_at
+-- type baru yang ditambah: 'buy_request', 'buy_paid', 'buy_serahkan'
+-- ============================================================
